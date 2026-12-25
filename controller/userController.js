@@ -21,6 +21,5 @@ exports.updateUserProfile = asyncHandler(async (req, res) => {
   if (!user) {
     throw new ApiError(404, "User not found");
   }
-
   res.json(user);
 });
