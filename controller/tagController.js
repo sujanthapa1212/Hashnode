@@ -3,13 +3,14 @@ const asyncHanlder = require("../utils/asyncHandler");
 const {getTagsBySlugs} = require("../service/tagService");
 
 exports.getPostByTag = asyncHanlder(async (req, res) => {
-  const { tag } = req.params;
+ const { slug } = req.params;
 
-  const posts = await getTagsBySlugs(tag);
+    const posts = await getTagsBySlugs({
+        tagName: slug
+    });
 
-  if (!posts) {
-    throw new ApiError(404, "no post found");
-  }
-
-  res.status(200).json(posts);
+    res.status(200).json({
+        success: true,
+        data: posts
+    });
 });

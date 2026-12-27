@@ -1,5 +1,6 @@
 const asyncHandler = require("../utils/asyncHandler");
 const Tag = require("../Models/tagSchema");
+const Post = require("../Models/postSchema");
 
 exports.createNewTag = asyncHandler(async ({ tagName }) => {
   const tagIds = [];
@@ -25,21 +26,21 @@ exports.createNewTag = asyncHandler(async ({ tagName }) => {
   return tagIds;
 });
 
-exports.getTagsBySlugs = asyncHandler(async (tagSlugs) => {
-  const tag = await Tag.findOne({ slug: tagName });
+exports.getTagsBySlugs = asyncHandler(async ({ tagName }) => {
+    console.log("Tag name:", tagName);
 
-  if (!tags) {
-    return [];
-  }
+    const tag = await Tag.findOne({ slug: tagName });
 
-  const posts = await Post.find({
-    status: "published",
-    tags: tag._id,
-  })
-    .populate("author", "name bio")
-    .populate("tags", "name slug")
-    .sort({ createdAt: -1 })
-    .lean();
+    if (!tag) {
+        return [];
+    }
 
-  return posts;
+    return await Post.find({
+        status: "published",
+        tags: tag._id
+    })
+        .populate("author", "name _id")
+        .populate("tags", "name slug")
+        .sort({ createdAt: -1 })
+        .lean();
 });
