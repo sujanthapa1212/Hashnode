@@ -27,20 +27,53 @@ exports.createNewTag = asyncHandler(async ({ tagName }) => {
 });
 
 exports.getTagsBySlugs = asyncHandler(async ({ tagName }) => {
-    console.log("Tag name:", tagName);
+  console.log("Tag name:", tagName);
 
-    const tag = await Tag.findOne({ slug: tagName });
+  const tag = await Tag.findOne({ slug: tagName });
 
-    if (!tag) {
-        return [];
-    }
+  if (!tag) {
+    return [];
+  }
 
-    return await Post.find({
-        status: "published",
-        tags: tag._id
-    })
-        .populate("author", "name _id")
-        .populate("tags", "name slug")
-        .sort({ createdAt: -1 })
-        .lean();
+  return await Post.find({
+    status: "published",
+    tags: tag._id,
+  })
+    .populate("author", "name _id")
+    .populate("tags", "name slug")
+    .sort({ createdAt: -1 })
+    .lean();
 });
+
+exports.getAllTags = async () => {
+    return await Tag.aggregate([
+        {
+            $lookup: {
+                from: "posts",
+                localField: "_id",
+                foreignField: "tags",
+                as: "posts"
+            }
+        },
+        {
+            $project: {
+                name: 1,
+                slug: 1,
+                postCount: {
+                    $size: {
+                        $filter: {
+                            input: "$posts",
+                            as: "post",
+                            cond: {
+                                $eq: ["$$post.status", "published"]
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        {
+            $sort: { name: 1 }
+        }
+    ]);
+};
